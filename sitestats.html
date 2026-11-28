@@ -5,17 +5,31 @@
   <title>Site Stats</title>
 </head>
 <body style="margin:0; padding:0;">
-  <iframe id="frame" style="width:100vw; height:100vh; border:none;"></iframe>
+  <div id="status" style="font-family:sans-serif; padding:20px;">Loading stats...</div>
   <script>
-    const url = "https://supabase.co";
+    const projectId = "cxxysogknyiqkhwtkuqa";
+    const bucket = "public-site";
+    const file = "sitestats.html";
+    const url = "https://" + projectId + ".supabase.co/storage/v1/object/public/" + bucket + "/" + file;
     
     async function loadHtml() {
-      const res = await fetch(url + "?t=" + Date.now()); // Bypasses browser cache
-      document.getElementById("frame").srcdoc = await res.text();
+      try {
+        const res = await fetch(url + "?t=" + Date.now());
+        if (!res.ok) {
+          document.getElementById("status").innerText = "Error loading file: HTTP " + res.status;
+          return;
+        }
+        const html = await res.text();
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (err) {
+        document.getElementById("status").innerText = "Fetch failed: " + err.message;
+      }
     }
     
     loadHtml();
-    setInterval(loadHtml, 300000); // Auto-refreshes every 5 minutes
+    setTimeout(() => location.reload(), 300000);
   </script>
 </body>
 </html>
